@@ -20,6 +20,13 @@ Refer to technology-specific instruction files:
 
 ## Core Principles
 
+### Comment & Documentation Philosophy
+
+- Comment **intent and decisions** (`why`), not mechanics (`what` the code already states).
+- Delete or rewrite comments that only paraphrase the next line of code.
+- Keep comments and docs in sync with implementation changes; stale comments are defects and must be fixed in the same change.
+- Prefer concise comments near non-obvious tradeoffs, invariants, edge-case handling, or rationale that is not obvious from types and naming.
+
 ### Testability
 
 - Every interactive element MUST include a `data-testid` attribute

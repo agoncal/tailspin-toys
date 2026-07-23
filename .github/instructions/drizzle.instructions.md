@@ -55,6 +55,15 @@ export async function getAllGameIds(db: Database): Promise<number[]> {
 - Map raw rows to the app-facing `Game`/`Publisher`/`Category` types in one place; don't leak Drizzle row shapes into components.
 - Keep ordering/lookup logic in `games.ts`, not in pages.
 
+## Documentation Standards (db/ and src/lib/)
+
+- Every **exported function** in `db/**/*.ts` and `src/lib/*.ts` must include TSDoc/JSDoc that explains:
+  - Purpose/intent (`why this exists`)
+  - Each parameter (`@param`) including the injectable `db` argument where present
+  - Return value (`@returns`)
+- Keep docs implementation-accurate: update or remove outdated comments in the same change as code updates.
+- Avoid commentary that restates obvious implementation details line-by-line; capture assumptions, invariants, and reasoning instead.
+
 ## Determinism
 
 Seed-derived values must be reproducible across builds. Derive star ratings from a stable hash of the title (`ratingFromTitle`) — **never** `Math.random()`.
@@ -66,4 +75,3 @@ Unit-test transforms directly and helpers against `createTestDatabase()`. See [`
 ## Type checking
 
 The data layer (`db/**/*.ts`, `src/lib/*.ts`) is type-checked by `npm run typecheck`, which runs the native **TypeScript 7** compiler (`tsgo`, from `@typescript/native-preview`) against `tsconfig.tsgo.json`. Keep helpers exported with explicit parameter and return types so `tsgo` can verify them. Linting is unaffected — ESLint + `typescript-eslint` still run on the classic `typescript` package.
-
