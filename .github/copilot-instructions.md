@@ -36,6 +36,13 @@ This is a crowdfunding platform for games with a developer theme. The applicatio
 
 - Use TypeScript with explicit types for function parameters and return values, especially in the data layer (`db/`, `src/lib/`)
 - Frontend code (TypeScript, Astro) must pass ESLint checks (`npm run lint`)
+- Follow comment/documentation standards:
+  - Comment intent and non-obvious decisions, not mechanics
+  - Remove or update comments that only restate the code
+  - Treat stale comments as bugs and fix them in the same change
+- Exported functions in `db/**/*.ts` and `src/lib/*.ts` must include TSDoc/JSDoc with purpose, `@param` entries (including injectable `db` arguments), and `@returns`.
+- Reusable `.astro` components should document their `Props` interfaces so component contracts are clear at call sites.
+- TypeScript standards are partially enforced via ESLint, including module-boundary typing and unused-variable checks.
 
 ### Data Layer Patterns (Drizzle + libSQL)
 

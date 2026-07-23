@@ -73,6 +73,21 @@ npm run lint
 
 ESLint is also run automatically in CI on pull requests to `main`.
 
+## Coding standards
+
+Coding standards for comments, documentation, and component/data-layer contracts are defined in `.github/instructions/`:
+
+- [UI strategy and comment philosophy](.github/instructions/ui.instructions.md)
+- [Astro component guidance (`Props` documentation)](.github/instructions/astro.instructions.md)
+- [Drizzle/data-layer documentation requirements](.github/instructions/drizzle.instructions.md)
+
+Key standards:
+
+- Comment **why** (intent/decisions), not **what** the code already says.
+- Keep comments current; outdated comments should be updated or removed in the same change.
+- Add TSDoc/JSDoc for exported functions in `db/` and `src/lib/` with parameter and return-value documentation.
+- Document reusable `.astro` component `Props` interfaces so component APIs are explicit.
+
 ## Type checking
 
 The project runs on **TypeScript 7** (the native Go compiler, `tsgo`) for type checking, adopted side-by-side via the [`@typescript/native-preview`](https://www.npmjs.com/package/@typescript/native-preview) package. The classic `typescript` package is intentionally kept at v6 so ESLint + `typescript-eslint` and `astro check` keep working unchanged — TypeScript 7's programmatic API isn't ready for those tools yet.
