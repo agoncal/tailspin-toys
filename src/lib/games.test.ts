@@ -4,8 +4,11 @@ import { categories, publishers, games } from '../../db/schema';
 import type { Database } from './db';
 import {
     getAllGames,
+    getAllCategories,
     getAllGameIds,
+    getAllPublishers,
     getGameById,
+    getGamesByFilters,
 } from './games';
 
 async function seedGames(db: Database, count: number): Promise<void> {
@@ -62,5 +65,139 @@ describe('games data-access helpers', () => {
     it('returns null for a non-existent game', async () => {
         await seedGames(db, 2);
         expect(await getGameById(db, 99999)).toBeNull();
+    });
+
+    it('filters by one or more category ids', async () => {
+        const [adventureCategory] = await db
+            .insert(categories)
+            .values({ name: 'Adventure', description: 'adventure games' })
+            .returning({ id: categories.id });
+        const [strategyCategory] = await db
+            .insert(categories)
+            .values({ name: 'Strategy', description: 'strategy games' })
+            .returning({ id: categories.id });
+        const [publisherOne] = await db
+            .insert(publishers)
+            .values({ name: 'Publisher One', description: 'pub1' })
+            .returning({ id: publishers.id });
+        const [publisherTwo] = await db
+            .insert(publishers)
+            .values({ name: 'Publisher Two', description: 'pub2' })
+            .returning({ id: publishers.id });
+
+        await db.insert(games).values([
+            {
+                title: 'Code Atlas',
+                description: 'd1',
+                starRating: 4.0,
+                categoryId: adventureCategory.id,
+                publisherId: publisherOne.id,
+            },
+            {
+                title: 'Binary Tactics',
+                description: 'd2',
+                starRating: 4.4,
+                categoryId: strategyCategory.id,
+                publisherId: publisherOne.id,
+            },
+            {
+                title: 'Terminal Frontier',
+                description: 'd3',
+                starRating: 4.8,
+                categoryId: strategyCategory.id,
+                publisherId: publisherTwo.id,
+            },
+        ]);
+
+        const bySingleCategory = await getGamesByFilters(db, { categoryIds: [strategyCategory.id] });
+        expect(bySingleCategory.map((game) => game.title)).toEqual(['Binary Tactics', 'Terminal Frontier']);
+
+        const byMultipleCategories = await getGamesByFilters(db, {
+            categoryIds: [adventureCategory.id, strategyCategory.id],
+        });
+        expect(byMultipleCategories.map((game) => game.title)).toEqual([
+            'Binary Tactics',
+            'Code Atlas',
+            'Terminal Frontier',
+        ]);
+    });
+
+    it('combines category and publisher filters', async () => {
+        const [adventureCategory] = await db
+            .insert(categories)
+            .values({ name: 'Adventure', description: 'adventure games' })
+            .returning({ id: categories.id });
+        const [strategyCategory] = await db
+            .insert(categories)
+            .values({ name: 'Strategy', description: 'strategy games' })
+            .returning({ id: categories.id });
+        const [publisherOne] = await db
+            .insert(publishers)
+            .values({ name: 'Publisher One', description: 'pub1' })
+            .returning({ id: publishers.id });
+        const [publisherTwo] = await db
+            .insert(publishers)
+            .values({ name: 'Publisher Two', description: 'pub2' })
+            .returning({ id: publishers.id });
+
+        await db.insert(games).values([
+            {
+                title: 'Code Atlas',
+                description: 'd1',
+                starRating: 4.0,
+                categoryId: adventureCategory.id,
+                publisherId: publisherOne.id,
+            },
+            {
+                title: 'Binary Tactics',
+                description: 'd2',
+                starRating: 4.4,
+                categoryId: strategyCategory.id,
+                publisherId: publisherOne.id,
+            },
+            {
+                title: 'Terminal Frontier',
+                description: 'd3',
+                starRating: 4.8,
+                categoryId: strategyCategory.id,
+                publisherId: publisherTwo.id,
+            },
+        ]);
+
+        const filteredGames = await getGamesByFilters(db, {
+            categoryIds: [strategyCategory.id],
+            publisherId: publisherOne.id,
+        });
+
+        expect(filteredGames.map((game) => game.title)).toEqual(['Binary Tactics']);
+    });
+
+    it('ignores invalid filter ids', async () => {
+        await seedGames(db, 2);
+        const allGames = await getAllGames(db);
+
+        const filteredGames = await getGamesByFilters(db, {
+            categoryIds: [0, -10, 4.5],
+            publisherId: 0,
+        });
+
+        expect(filteredGames.map((game) => game.id)).toEqual(allGames.map((game) => game.id));
+    });
+
+    it('returns categories and publishers ordered by name', async () => {
+        await db.insert(categories).values([
+            { name: 'Strategy', description: 'c2' },
+            { name: 'Adventure', description: 'c1' },
+        ]);
+        await db.insert(publishers).values([
+            { name: 'Zen Labs', description: 'p2' },
+            { name: 'Arcade Foundry', description: 'p1' },
+        ]);
+
+        const allCategories = await getAllCategories(db);
+        const allPublishers = await getAllPublishers(db);
+
+        expect(allCategories.map((category) => category.name)).toEqual(['Adventure', 'Strategy']);
+        expect(allPublishers.map((publisher) => publisher.name)).toEqual(['Arcade Foundry', 'Zen Labs']);
     });
 });
